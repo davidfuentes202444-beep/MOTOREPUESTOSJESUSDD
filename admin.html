@@ -41,7 +41,7 @@
     }
 
     .app {
-      max-width: 1240px;
+      max-width: 1260px;
       margin: 0 auto;
       display: none;
       flex-direction: column;
@@ -204,9 +204,27 @@
       <section class="panel">
         <h2>Nuevo Repuesto (Calidad Triple AAA)</h2>
         <input id="prodName" type="text" placeholder="Nombre del repuesto (ej. Kit de Arrastre 428H)" />
-        <input id="prodCategory" type="text" placeholder="Categoría (ej. Transmisión, Frenos, Motor)" />
-        <input id="prodBike" type="text" placeholder="Compatibilidad (ej. Outlook 150 / Horse 150)" />
+
+        <div>
+          <label class="muted">Categoría predeterminada o nueva:</label>
+          <select id="prodCategorySelect" style="margin-top:4px;"></select>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px;">
+            <input id="newCategoryInput" type="text" placeholder="Agregar nueva categoría si no existe..." />
+            <button class="btn" id="addCategoryBtn" type="button">Agregar</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="muted">Modelo de moto compatible o nuevo:</label>
+          <select id="prodBikeSelect" style="margin-top:4px;"></select>
+          <div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px;">
+            <input id="newBikeInput" type="text" placeholder="Agregar nuevo modelo de moto..." />
+            <button class="btn" id="addBikeBtn" type="button">Agregar</button>
+          </div>
+        </div>
+
         <input id="prodQuality" type="text" value="Calidad Triple AAA" placeholder="Certificación / Calidad" />
+
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <input id="prodPriceUsd" type="number" step="0.01" min="0" placeholder="Precio base USD" />
           <input id="prodStock" type="number" step="1" min="0" value="1" placeholder="Stock" />
@@ -238,6 +256,17 @@
 
         <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;" />
 
+        <h3>Datos de Pago Móvil del Negocio</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <input id="pmBankInput" type="text" placeholder="Banco (ej. Banco de Venezuela 0102)" />
+          <input id="pmPhoneInput" type="text" placeholder="Teléfono (ej. 0424-2480971)" />
+          <input id="pmIdInput" type="text" placeholder="RIF / Cédula (ej. V-12345678)" />
+          <input id="pmHolderInput" type="text" placeholder="Titular" />
+        </div>
+        <button class="btn btn-primary" id="savePmBtn" type="button">Guardar Datos de Pago Móvil</button>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;" />
+
         <div style="display:flex;justify-content:space-between;align-items:center;">
           <h3>Zonas de Delivery (Edita el precio USD)</h3>
           <button class="btn btn-primary" id="saveZonesPricesBtn" type="button">Guardar Precios</button>
@@ -255,7 +284,7 @@
     <section class="panel">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <h2>Base de Datos de Clientes Registrados (<span id="clientsCount">0</span>)</h2>
-        <input id="clientSearchInput" type="search" placeholder="Buscar por cédula, nombre, teléfono o moto..." style="max-width:340px;" />
+        <input id="clientSearchInput" type="search" placeholder="Buscar por cédula, nombre, teléfono, dirección o moto..." style="max-width:360px;" />
       </div>
       <div class="table-wrap">
         <table>
@@ -266,11 +295,13 @@
               <th>Teléfono WhatsApp</th>
               <th>Correo</th>
               <th>Moto</th>
+              <th>Dirección escrita</th>
+              <th>Contraseña</th>
               <th>Acción</th>
             </tr>
           </thead>
           <tbody id="clientsTableBody">
-            <tr><td colspan="6" class="muted">Cargando clientes...</td></tr>
+            <tr><td colspan="8" class="muted">Cargando clientes...</td></tr>
           </tbody>
         </table>
       </div>
@@ -307,6 +338,33 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    const DEFAULT_CATEGORIES = [
+      "Motor",
+      "Transmisión y Arrastre",
+      "Frenos",
+      "Suspensión y Dirección",
+      "Sistema Eléctrico y Encendido",
+      "Alimentación y Carburación",
+      "Carrocería, Plásticos y Escapes",
+      "Neumáticos y Cámaras",
+      "Aceites, Químicos y Mantenimiento",
+      "Accesorios y Seguridad"
+    ];
+
+    const DEFAULT_BIKES = [
+      "Kawasaki KLR 650",
+      "Suzuki V-Strom",
+      "Yamaha XT600",
+      "Moto Morini",
+      "Empire Keeway TX 200",
+      "Empire Keeway Horse 150",
+      "Empire Keeway Outlook 150",
+      "Bera SBR / Socialista / Jaguar",
+      "Yamaha RX100 / DT",
+      "Honda CB / XR / Tornado",
+      "Universal / Varias Motos"
+    ];
+
     const DEFAULT_ZONES = [
       { name: "Retiro en tienda (El Valle)", priceUsd: 0 },
       { name: "El Valle / Coche / Santa Mónica / Los Próceres", priceUsd: 2 },
@@ -317,6 +375,13 @@
       { name: "Las Mercedes / Baruta / La Trinidad / El Hatillo", priceUsd: 5 }
     ];
 
+    const DEFAULT_PM = {
+      bank: "Banco de Venezuela (0102)",
+      phone: "0424-2480971",
+      idDoc: "V-00000000",
+      holder: "JESUS DD"
+    };
+
     const lockScreen = document.getElementById("lockScreen");
     const adminApp = document.getElementById("adminApp");
     const passInput = document.getElementById("passInput");
@@ -325,7 +390,10 @@
     let currentSettings = {
       bcvRate: 50,
       marginPercent: 0,
-      zones: DEFAULT_ZONES
+      zones: DEFAULT_ZONES,
+      categories: DEFAULT_CATEGORIES,
+      bikes: DEFAULT_BIKES,
+      pagoMovil: DEFAULT_PM
     };
     let allClients = [];
     let uploadedImageDataUrl = "";
@@ -346,6 +414,53 @@
       passInput.value = "";
       adminApp.classList.remove("active");
       lockScreen.style.display = "flex";
+    });
+
+    function renderCategoryAndBikeSelects() {
+      const catSel = document.getElementById("prodCategorySelect");
+      const bikeSel = document.getElementById("prodBikeSelect");
+      const prevCat = catSel.value;
+      const prevBike = bikeSel.value;
+
+      const cats = [...new Set(currentSettings.categories || DEFAULT_CATEGORIES)].sort((a, b) => a.localeCompare(b, "es"));
+      const bikes = [...new Set(currentSettings.bikes || DEFAULT_BIKES)].sort((a, b) => a.localeCompare(b, "es"));
+
+      catSel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join("");
+      bikeSel.innerHTML = bikes.map(b => `<option value="${b}">${b}</option>`).join("");
+
+      if (cats.includes(prevCat)) catSel.value = prevCat;
+      if (bikes.includes(prevBike)) bikeSel.value = prevBike;
+    }
+
+    document.getElementById("addCategoryBtn").addEventListener("click", async () => {
+      const inp = document.getElementById("newCategoryInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      const updated = [...new Set([...(currentSettings.categories || DEFAULT_CATEGORIES), val])];
+      await setDoc(doc(db, "config", "settings"), { ...currentSettings, categories: updated }, { merge: true });
+      inp.value = "";
+      document.getElementById("prodCategorySelect").value = val;
+    });
+
+    document.getElementById("addBikeBtn").addEventListener("click", async () => {
+      const inp = document.getElementById("newBikeInput");
+      const val = inp.value.trim();
+      if (!val) return;
+      const updated = [...new Set([...(currentSettings.bikes || DEFAULT_BIKES), val])];
+      await setDoc(doc(db, "config", "settings"), { ...currentSettings, bikes: updated }, { merge: true });
+      inp.value = "";
+      document.getElementById("prodBikeSelect").value = val;
+    });
+
+    document.getElementById("savePmBtn").addEventListener("click", async () => {
+      const pagoMovil = {
+        bank: document.getElementById("pmBankInput").value.trim() || DEFAULT_PM.bank,
+        phone: document.getElementById("pmPhoneInput").value.trim() || DEFAULT_PM.phone,
+        idDoc: document.getElementById("pmIdInput").value.trim() || DEFAULT_PM.idDoc,
+        holder: document.getElementById("pmHolderInput").value.trim() || DEFAULT_PM.holder
+      };
+      await setDoc(doc(db, "config", "settings"), { ...currentSettings, pagoMovil }, { merge: true });
+      alert("Datos de Pago Móvil guardados.");
     });
 
     function compressImageToDataUrl(file) {
@@ -436,8 +551,8 @@
 
     document.getElementById("addProductBtn").addEventListener("click", async () => {
       const name = document.getElementById("prodName").value.trim();
-      const category = document.getElementById("prodCategory").value.trim() || "General";
-      const compatibility = document.getElementById("prodBike").value.trim() || "Universal";
+      const category = document.getElementById("prodCategorySelect").value.trim() || "General";
+      const compatibility = document.getElementById("prodBikeSelect").value.trim() || "Universal";
       const quality = document.getElementById("prodQuality").value.trim() || "Calidad Triple AAA";
       const priceUsd = Number(document.getElementById("prodPriceUsd").value) || 0;
       const stock = Number(document.getElementById("prodStock").value) || 0;
@@ -479,6 +594,7 @@
           (c.fullName || "").toLowerCase().includes(rawQuery) ||
           (c.phone || "").toLowerCase().includes(rawQuery) ||
           (c.bike || "").toLowerCase().includes(rawQuery) ||
+          (c.address || "").toLowerCase().includes(rawQuery) ||
           (c.email || "").toLowerCase().includes(rawQuery)
         );
       });
@@ -487,7 +603,7 @@
       const tbody = document.getElementById("clientsTableBody");
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="muted">No hay clientes registrados que coincidan.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="muted">No hay clientes registrados que coincidan.</td></tr>`;
         return;
       }
 
@@ -501,6 +617,8 @@
             <td>${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" rel="noopener" style="color:var(--accent);">${c.phone}</a>` : (c.phone || "-")}</td>
             <td>${c.email || "-"}</td>
             <td>${c.bike || "-"}</td>
+            <td>${c.address || "-"}</td>
+            <td><code>${c.password || "-"}</code></td>
             <td><button class="btn btn-danger" data-del-client="${c.id}" type="button">Borrar</button></td>
           </tr>
         `;
@@ -521,11 +639,19 @@
         currentSettings = {
           bcvRate: Number(d.bcvRate) || 50,
           marginPercent: Number(d.marginPercent) || 0,
-          zones: Array.isArray(d.zones) && d.zones.length ? d.zones : DEFAULT_ZONES
+          zones: Array.isArray(d.zones) && d.zones.length ? d.zones : DEFAULT_ZONES,
+          categories: Array.isArray(d.categories) && d.categories.length ? d.categories : DEFAULT_CATEGORIES,
+          bikes: Array.isArray(d.bikes) && d.bikes.length ? d.bikes : DEFAULT_BIKES,
+          pagoMovil: d.pagoMovil ? { ...DEFAULT_PM, ...d.pagoMovil } : DEFAULT_PM
         };
       }
       document.getElementById("bcvRateInput").value = currentSettings.bcvRate;
       document.getElementById("marginInput").value = currentSettings.marginPercent;
+      document.getElementById("pmBankInput").value = currentSettings.pagoMovil.bank;
+      document.getElementById("pmPhoneInput").value = currentSettings.pagoMovil.phone;
+      document.getElementById("pmIdInput").value = currentSettings.pagoMovil.idDoc;
+      document.getElementById("pmHolderInput").value = currentSettings.pagoMovil.holder;
+      renderCategoryAndBikeSelects();
       renderZonesAdmin();
     });
 
@@ -571,9 +697,14 @@
       list.innerHTML = orders.slice(0, 15).map(o => `
         <div class="list-item">
           <div>
-            <strong>${o.customerName || "Cliente"}</strong> — $${Number(o.totalUsd || 0).toFixed(2)}
-            <div class="muted">Zona: ${o.zone || "N/A"} • Artículos: ${(o.items || []).length}</div>
+            <strong>${o.customerName || "Cliente"}</strong> ${o.cedula ? `(${o.cedula})` : ""} — $${Number(o.totalUsd || 0).toFixed(2)}
+            <div class="muted">
+              Zona: ${o.zone || "N/A"} • Pago: ${o.paymentMethod || "N/A"} • Dir: ${o.addressText || "N/A"}
+              ${o.gpsLocation?.link ? `• <a href="${o.gpsLocation.link}" target="_blank" rel="noopener" style="color:var(--accent);">GPS</a>` : ""}
+              ${o.paymentRef ? `• Ref: ${o.paymentRef}` : ""}
+            </div>
           </div>
+          ${o.paymentProof ? `<img src="${o.paymentProof}" alt="Comprobante" class="thumb" style="width:68px;height:68px;" />` : ""}
         </div>
       `).join("");
     });
