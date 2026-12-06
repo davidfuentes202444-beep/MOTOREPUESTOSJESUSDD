@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOTOREPUESTOSJESUSDD | Repuestos Calidad Triple AAA</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --surface: #111111;
+      --surface-2: #181818;
+      --accent: #EA6A12;
+      --accent-hover: #ff7c24;
+      --text: #f5f5f5;
+      --muted: #a3a3a3;
+      --border: #262626;
+      --ok: #22c55e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      line-height: 1.45;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; color: inherit; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(5, 5, 5, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      font-size: 1.05rem;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: 0.15s ease;
+    }
+
+    .btn:hover { border-color: var(--accent); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #050505;
+      font-weight: 800;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .hero {
+      max-width: 1200px;
+      margin: 22px auto 0;
+      padding: 24px 20px;
+      background: linear-gradient(135deg, #121212 0%, #1c1008 100%);
+      border: 1px solid #2b1d14;
+      border-radius: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .hero h1 { font-size: clamp(1.4rem, 3vw, 2.1rem); margin-bottom: 6px; }
+    .hero p { color: var(--muted); max-width: 640px; font-size: 0.95rem; }
+
+    .rate-pill {
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      padding: 12px 16px;
+      border-radius: 10px;
+      text-align: right;
+    }
+
+    .rate-pill span { display: block; font-size: 0.75rem; color: var(--muted); }
+    .rate-pill strong { font-size: 1.15rem; color: var(--accent); }
+
+    .filters {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .filters { grid-template-columns: 1fr; }
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .grid {
+      max-width: 1200px;
+      margin: 0 auto 48px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: rgba(234, 106, 18, 0.14);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .card h3 { font-size: 1.05rem; margin-bottom: 4px; }
+    .meta { font-size: 0.82rem; color: var(--muted); }
+
+    .price-box {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .usd { font-size: 1.2rem; font-weight: 800; color: #fff; }
+    .bs { font-size: 0.88rem; color: var(--accent); font-weight: 700; }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      justify-content: flex-end;
+      z-index: 50;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      height: 100%;
+      padding: 20px;
+      overflow-y: auto;
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cart-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 18px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    footer a { color: var(--accent); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <svg width="36" height="40" viewBox="0 0 36 40" fill="none" aria-label="Escudo MOTOREPUESTOSJESUSDD">
+          <path d="M18 2L4 8V19C4 28.2 9.9 35.8 18 38C26.1 35.8 32 28.2 32 19V8L18 2Z" fill="#141414" stroke="#EA6A12" stroke-width="2.5"/>
+          <path d="M18 8L10 11.5V18.8C10 24.8 13.4 29.8 18 31.5C22.6 29.8 26 24.8 26 18.8V11.5L18 8Z" fill="#EA6A12" fill-opacity="0.18"/>
+          <path d="M13 21L17 14L20 18L23 13" stroke="#EA6A12" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <div class="brand-title">MOTOREPUESTOSJESUSDD</div>
+          <div class="brand-sub">Calidad Triple AAA • Caracas</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <button class="btn" id="openRegisterBtn" type="button">Registro Cliente</button>
+        <button class="btn btn-primary" id="openCartBtn" type="button">
+          Carrito (<span id="cartCount">0</span>)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>Repuestos de Moto con Certificación Calidad Triple AAA</h1>
+      <p>Stock sincronizado en tiempo real en Caracas. Filtra por categoría o modelo de moto y arma tu pedido directo por WhatsApp.</p>
+    </div>
+    <div class="rate-pill">
+      <span>Tasa Referencial Activa</span>
+      <strong id="rateDisplay">Cargando...</strong>
+    </div>
+  </section>
+
+  <section class="filters">
+    <input id="searchInput" class="input" type="search" placeholder="Buscar repuesto (ej. kit de arrastre, pastillas, bujía)..." />
+    <select id="categoryFilter" class="select">
+      <option value="">Todas las categorías</option>
+    </select>
+    <select id="bikeFilter" class="select">
+      <option value="">Todas las motos compatibles</option>
+    </select>
+  </section>
+
+  <main class="grid" id="productsGrid">
+    <p class="meta">Conectando con el catálogo en tiempo real...</p>
+  </main>
+
+  <aside class="drawer-backdrop" id="cartDrawer">
+    <div class="drawer">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2>Tu Pedido</h2>
+        <button class="btn" id="closeCartBtn" type="button">Cerrar</button>
+      </div>
+
+      <div id="cartItems" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+      <div>
+        <label class="meta" for="zoneSelect">Zona de entrega en Caracas</label>
+        <select id="zoneSelect" class="select" style="margin-top:4px;"></select>
+      </div>
+
+      <div>
+        <label class="meta" for="customerName">Tu nombre</label>
+        <input id="customerName" class="input" type="text" placeholder="Ej. Carlos Mendoza" style="margin-top:4px;" />
+      </div>
+
+      <div style="background:var(--surface-2);border:1px solid var(--border);padding:12px;border-radius:8px;">
+        <div style="display:flex;justify-content:space-between;">
+          <span>Subtotal repuestos:</span>
+          <strong id="subtotalUsd">$0.00</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:4px;">
+          <span>Delivery:</span>
+          <strong id="deliveryUsd">$0.00</strong>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);color:var(--accent);">
+          <strong>Total:</strong>
+          <strong id="totalBoth">$0.00 / Bs. 0,00</strong>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="checkoutWhatsAppBtn" type="button">
+        Confirmar Pedido por WhatsApp
+      </button>
+    </div>
+  </aside>
+
+  <div class="modal-backdrop" id="registerModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>Registro de Cliente</h3>
+        <button class="btn" id="closeRegisterBtn" type="button">X</button>
+      </div>
+      <p class="meta">Guarda tus datos para agilizar tus pedidos y futuras verificaciones.</p>
+      <input id="regName" class="input" type="text" placeholder="Nombre y apellido" />
+      <input id="regPhone" class="input" type="tel" placeholder="Teléfono WhatsApp (ej. 0424-0000000)" />
+      <input id="regEmail" class="input" type="email" placeholder="Correo electrónico" />
+      <input id="regBike" class="input" type="text" placeholder="Moto principal (ej. KLR 650, Outlook 150)" />
+      <button class="btn btn-primary" id="saveClientBtn" type="button">Guardar Registro</button>
+      <p id="regStatus" class="meta"></p>
+    </div>
+  </div>
+
+  <footer>
+    <p><strong>MOTOREPUESTOSJESUSDD</strong> • Calidad Triple AAA • Caracas, Venezuela</p>
+    <p style="margin-top:6px;">
+      WhatsApp Oficial: <a href="https://wa.me/584242480971" target="_blank" rel="noopener">+58 424-2480971</a> •
+      Ubicación: <a href="https://share.google/O6ysHdf6VRpxvrog2" target="_blank" rel="noopener">Ver en Google Maps</a>
+    </p>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, onSnapshot, addDoc, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBuKjXm_8Z46osrE6T7eR1r1x1spMD7ZxI",
+      authDomain: "base-de-motodd.firebaseapp.com",
+      projectId: "base-de-motodd",
+      storageBucket: "base-de-motodd.firebasestorage.app",
+      messagingSenderId: "1005185356408",
+      appId: "1:1005185356408:web:afe021c401f941dd65538d",
+      measurementId: "G-D3RXD2WD7C"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const WHATSAPP_NUMBER = "584242480971";
+    const MAPS_LINK = "https://share.google/O6ysHdf6VRpxvrog2";
+
+    let settings = {
+      bcvRate: 50,
+      marginPercent: 0,
+      zones: [
+        { name: "Retiro en tienda (El Valle)", priceUsd: 0 },
+        { name: "Caracas - Zona Centro / El Valle", priceUsd: 3 },
+        { name: "Caracas - Este / Oeste", priceUsd: 5 }
+      ]
+    };
+
+    let products = [];
+    let cart = [];
+
+    const rateDisplay = document.getElementById("rateDisplay");
+    const productsGrid = document.getElementById("productsGrid");
+    const searchInput = document.getElementById("searchInput");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const bikeFilter = document.getElementById("bikeFilter");
+    const zoneSelect = document.getElementById("zoneSelect");
+
+    function finalUsdPrice(baseUsd) {
+      const n = Number(baseUsd) || 0;
+      const m = Number(settings.marginPercent) || 0;
+      return n * (1 + m / 100);
+    }
+
+    function toBs(usd) {
+      return usd * (Number(settings.bcvRate) || 1);
+    }
+
+    function formatBs(amount) {
+      return "Bs. " + amount.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function renderZones() {
+      const current = zoneSelect.value;
+      zoneSelect.innerHTML = settings.zones
+        .map((z, idx) => `<option value="${idx}">${z.name} (+$${Number(z.priceUsd || 0).toFixed(2)})</option>`)
+        .join("");
+      if (current && zoneSelect.querySelector(`option[value="${current}"]`)) {
+        zoneSelect.value = current;
+      }
+      renderCartTotals();
+    }
+
+    function populateFilterOptions() {
+      const selectedCat = categoryFilter.value;
+      const selectedBike = bikeFilter.value;
+
+      const cats = [...new Set(products.map(p => (p.category || "").trim()).filter(Boolean))].sort();
+      const bikes = [...new Set(products.map(p => (p.compatibility || "").trim()).filter(Boolean))].sort();
+
+      categoryFilter.innerHTML = `<option value="">Todas las categorías</option>` +
+        cats.map(c => `<option value="${c}">${c}</option>`).join("");
+      bikeFilter.innerHTML = `<option value="">Todas las motos compatibles</option>` +
+        bikes.map(b => `<option value="${b}">${b}</option>`).join("");
+
+      categoryFilter.value = cats.includes(selectedCat) ? selectedCat : "";
+      bikeFilter.value = bikes.includes(selectedBike) ? selectedBike : "";
+    }
+
+    function renderProducts() {
+      rateDisplay.textContent = `${formatBs(Number(settings.bcvRate) || 0)} / $1`;
+
+      const q = searchInput.value.trim().toLowerCase();
+      const cat = categoryFilter.value;
+      const bike = bikeFilter.value;
+
+      const filtered = products.filter(p => {
+        const matchText = !q ||
+          (p.name || "").toLowerCase().includes(q) ||
+          (p.compatibility || "").toLowerCase().includes(q) ||
+          (p.category || "").toLowerCase().includes(q);
+        const matchCat = !cat || p.category === cat;
+        const matchBike = !bike || p.compatibility === bike;
+        return matchText && matchCat && matchBike;
+      });
+
+      if (!filtered.length) {
+        productsGrid.innerHTML = `<p class="meta">No hay repuestos que coincidan con el filtro.</p>`;
+        return;
+      }
+
+      productsGrid.innerHTML = filtered.map(p => {
+        const usd = finalUsdPrice(p.priceUsd);
+        const bs = toBs(usd);
+        const stock = Number(p.stock ?? 1);
+        return `
+          <article class="card">
+            <div>
+              <span class="badge">${p.quality || "Calidad Triple AAA"}</span>
+              <h3>${p.name || "Repuesto"}</h3>
+              <p class="meta">Categoría: ${p.category || "General"}</p>
+              <p class="meta">Compatible: ${p.compatibility || "Universal"}</p>
+              <p class="meta">Disponibles: ${stock}</p>
+            </div>
+            <div>
+              <div class="price-box">
+                <span class="usd">$${usd.toFixed(2)}</span>
+                <span class="bs">${formatBs(bs)}</span>
+              </div>
+              <button class="btn btn-primary" style="width:100%;margin-top:10px;" data-add="${p.id}" ${stock <= 0 ? "disabled" : ""}>
+                ${stock > 0 ? "Agregar al carrito" : "Agotado"}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      productsGrid.querySelectorAll("[data-add]").forEach(btn => {
+        btn.addEventListener("click", () => addToCart(btn.dataset.add));
+      });
+    }
+
+    function addToCart(productId) {
+      const prod = products.find(p => p.id === productId);
+      if (!prod) return;
+      const existing = cart.find(item => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          id: prod.id,
+          name: prod.name,
+          unitUsd: finalUsdPrice(prod.priceUsd),
+          qty: 1
+        });
+      }
+      renderCart();
+    }
+
+    function renderCartTotals() {
+      const sub = cart.reduce((acc, item) => acc + item.unitUsd * item.qty, 0);
+      const zone = settings.zones[Number(zoneSelect.value) || 0] || { priceUsd: 0 };
+      const deliv = Number(zone.priceUsd) || 0;
+      const totalUsd = sub + deliv;
+      const totalBs = toBs(totalUsd);
+
+      document.getElementById("subtotalUsd").textContent = `$${sub.toFixed(2)}`;
+      document.getElementById("deliveryUsd").textContent = `$${deliv.toFixed(2)}`;
+      document.getElementById("totalBoth").textContent = `$${totalUsd.toFixed(2)} / ${formatBs(totalBs)}`;
+    }
+
+    function renderCart() {
+      const count = cart.reduce((acc, item) => acc + item.qty, 0);
+      document.getElementById("cartCount").textContent = count;
+
+      const box = document.getElementById("cartItems");
+      if (!cart.length) {
+        box.innerHTML = `<p class="meta">Tu carrito está vacío.</p>`;
+      } else {
+        box.innerHTML = cart.map((item, i) => `
+          <div class="cart-item">
+            <div>
+              <strong>${item.name}</strong>
+              <div class="meta">$${item.unitUsd.toFixed(2)} c/u • Cant: ${item.qty}</div>
+            </div>
+            <button class="btn" data-remove="${i}" type="button">Quitar</button>
+          </div>
+        `).join("");
+
+        box.querySelectorAll("[data-remove]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            cart.splice(Number(btn.dataset.remove), 1);
+            renderCart();
+          });
+        });
+      }
+      renderCartTotals();
+    }
+
+    onSnapshot(doc(db, "config", "settings"), snap => {
+      if (snap.exists()) {
+        const data = snap.data();
+        settings = {
+          bcvRate: Number(data.bcvRate) || 50,
+          marginPercent: Number(data.marginPercent) || 0,
+          zones: Array.isArray(data.zones) && data.zones.length ? data.zones : settings.zones
+        };
+      }
+      renderZones();
+      renderProducts();
+    });
+
+    onSnapshot(collection(db, "products"), snap => {
+      products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      populateFilterOptions();
+      renderProducts();
+    });
+
+    searchInput.addEventListener("input", renderProducts);
+    categoryFilter.addEventListener("change", renderProducts);
+    bikeFilter.addEventListener("change", renderProducts);
+    zoneSelect.addEventListener("change", renderCartTotals);
+
+    const cartDrawer = document.getElementById("cartDrawer");
+    document.getElementById("openCartBtn").addEventListener("click", () => cartDrawer.classList.add("open"));
+    document.getElementById("closeCartBtn").addEventListener("click", () => cartDrawer.classList.remove("open"));
+
+    document.getElementById("checkoutWhatsAppBtn").addEventListener("click", async () => {
+      if (!cart.length) {
+        alert("Agrega al menos un repuesto al carrito.");
+        return;
+      }
+      const name = document.getElementById("customerName").value.trim() || "Cliente";
+      const zone = settings.zones[Number(zoneSelect.value) || 0] || { name: "Por coordinar", priceUsd: 0 };
+      const sub = cart.reduce((acc, item) => acc + item.unitUsd * item.qty, 0);
+      const totalUsd = sub + (Number(zone.priceUsd) || 0);
+      const totalBs = toBs(totalUsd);
+
+      try {
+        await addDoc(collection(db, "orders"), {
+          customerName: name,
+          zone: zone.name,
+          items: cart,
+          totalUsd,
+          totalBs,
+          createdAt: serverTimestamp()
+        });
+      } catch (e) {
+        console.warn("No se pudo registrar orden en Firestore:", e);
+      }
+
+      const lines = [
+        `*PEDIDO MOTOREPUESTOSJESUSDD (Calidad Triple AAA)*`,
+        `Cliente: ${name}`,
+        `Zona: ${zone.name} (+$${Number(zone.priceUsd || 0).toFixed(2)})`,
+        `---`,
+        ...cart.map(i => `• ${i.qty}x ${i.name} — $${(i.unitUsd * i.qty).toFixed(2)}`),
+        `---`,
+        `Total: *$${totalUsd.toFixed(2)}* / *${formatBs(totalBs)}*`,
+        `Ubicación tienda: ${MAPS_LINK}`
+      ];
+
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+      window.open(url, "_blank", "noopener");
+    });
+
+    const registerModal = document.getElementById("registerModal");
+    document.getElementById("openRegisterBtn").addEventListener("click", () => registerModal.classList.add("open"));
+    document.getElementById("closeRegisterBtn").addEventListener("click", () => registerModal.classList.remove("open"));
+
+    document.getElementById("saveClientBtn").addEventListener("click", async () => {
+      const fullName = document.getElementById("regName").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      const email = document.getElementById("regEmail").value.trim();
+      const bike = document.getElementById("regBike").value.trim();
+      const statusEl = document.getElementById("regStatus");
+
+      if (!fullName || !phone) {
+        statusEl.textContent = "Completa al menos nombre y teléfono.";
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, "clients"), {
+          fullName, phone, email, bike, createdAt: serverTimestamp()
+        });
+        statusEl.style.color = "var(--ok)";
+        statusEl.textContent = "Registro guardado correctamente.";
+      } catch (e) {
+        statusEl.textContent = "Error al guardar registro: " + e.message;
+      }
+    });
+
+    renderZones();
+    renderCart();
+  </script>
+</body>
+</html>
