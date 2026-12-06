@@ -15,6 +15,7 @@
       --muted: #a3a3a3;
       --border: #262626;
       --danger: #ef4444;
+      --ok: #22c55e;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -27,18 +28,20 @@
 
     .lock-screen {
       max-width: 380px;
-      margin: 80px auto;
+      margin: 70px auto;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 24px;
       display: flex;
       flex-direction: column;
+      align-items: center;
+      text-align: center;
       gap: 12px;
     }
 
     .app {
-      max-width: 1200px;
+      max-width: 1240px;
       margin: 0 auto;
       display: none;
       flex-direction: column;
@@ -55,13 +58,13 @@
       gap: 12px;
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 16px 20px;
+      padding: 14px 20px;
       border-radius: 12px;
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
       gap: 18px;
     }
 
@@ -89,12 +92,16 @@
     }
 
     .btn {
-      padding: 10px 14px;
+      padding: 9px 14px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       cursor: pointer;
       font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .btn-primary {
@@ -123,24 +130,69 @@
       flex-wrap: wrap;
     }
 
+    .zone-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: 1fr 95px auto;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 6px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: #0b0b0b;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      color: var(--accent);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
     .muted { color: var(--muted); font-size: 0.85rem; }
   </style>
 </head>
 <body>
   <section class="lock-screen" id="lockScreen">
-    <span class="muted" style="color:var(--accent);font-weight:800;">MOTOREPUESTOSJESUSDD</span>
+    <img src="./logo.png" alt="Logo MOTOREPUESTOSJESUSDD" style="height:82px;width:auto;object-fit:contain;" />
     <h2>Acceso Administrativo</h2>
-    <p class="muted">Ingresa la clave privada para gestionar inventario, tasa y zonas de entrega.</p>
+    <p class="muted">Ingresa la clave privada para gestionar inventario, clientes, tasa y delivery.</p>
     <input id="passInput" type="password" placeholder="Clave de acceso" />
-    <button class="btn btn-primary" id="unlockBtn" type="button">Entrar</button>
+    <button class="btn btn-primary" style="width:100%;" id="unlockBtn" type="button">Entrar</button>
     <p id="lockError" class="muted" style="color:var(--danger);"></p>
   </section>
 
   <main class="app" id="adminApp">
     <div class="topbar">
-      <div>
-        <h1>Panel de Control • MOTOREPUESTOSJESUSDD</h1>
-        <p class="muted">Sincronizado con Cloud Firestore (base-de-motodd)</p>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img src="./logo.png" alt="Logo MOTOREPUESTOSJESUSDD" style="height:52px;width:auto;object-fit:contain;" />
+        <div>
+          <h1 style="font-size:1.25rem;">Panel de Control • MOTOREPUESTOSJESUSDD</h1>
+          <p class="muted">Base de datos sincronizada en tiempo real (base-de-motodd)</p>
+        </div>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <a class="btn" href="./index.html" target="_blank" rel="noopener">Ver Tienda Pública</a>
@@ -159,11 +211,19 @@
           <input id="prodPriceUsd" type="number" step="0.01" min="0" placeholder="Precio base USD" />
           <input id="prodStock" type="number" step="1" min="0" value="1" placeholder="Stock" />
         </div>
+
+        <div>
+          <label class="muted">Imagen del producto (subir foto o pegar URL):</label>
+          <input id="prodImageFile" type="file" accept="image/*" style="margin-top:4px;" />
+          <input id="prodImageUrl" type="url" placeholder="O pega enlace directo de imagen (https://...)" style="margin-top:6px;" />
+          <img id="prodPreview" alt="Vista previa" style="display:none;margin-top:8px;max-height:110px;border-radius:8px;border:1px solid var(--border);" />
+        </div>
+
         <button class="btn btn-primary" id="addProductBtn" type="button">Publicar Repuesto</button>
       </section>
 
       <section class="panel">
-        <h2>Tasa, Margen y Delivery (Caracas)</h2>
+        <h2>Tasa, Margen y Zonas de Delivery (Caracas)</h2>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div>
             <label class="muted">Tasa base (Bs. por $1)</label>
@@ -178,15 +238,42 @@
 
         <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;" />
 
-        <h3>Zonas de Delivery</h3>
-        <div style="display:grid;grid-template-columns:2fr 1fr auto;gap:8px;">
-          <input id="zoneNameInput" type="text" placeholder="Nueva zona en Caracas" />
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3>Zonas de Delivery (Edita el precio USD)</h3>
+          <button class="btn btn-primary" id="saveZonesPricesBtn" type="button">Guardar Precios</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:2fr 95px auto;gap:8px;">
+          <input id="zoneNameInput" type="text" placeholder="Agregar otra zona en Caracas" />
           <input id="zonePriceInput" type="number" step="0.01" min="0" placeholder="USD" />
           <button class="btn" id="addZoneBtn" type="button">+</button>
         </div>
         <div id="zonesList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </section>
     </div>
+
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h2>Base de Datos de Clientes Registrados (<span id="clientsCount">0</span>)</h2>
+        <input id="clientSearchInput" type="search" placeholder="Buscar cliente por nombre, teléfono o moto..." style="max-width:320px;" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Teléfono WhatsApp</th>
+              <th>Correo</th>
+              <th>Moto</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="clientsTableBody">
+            <tr><td colspan="5" class="muted">Cargando clientes...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
     <section class="panel">
       <h2>Inventario Activo</h2>
@@ -219,6 +306,16 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    const DEFAULT_ZONES = [
+      { name: "Retiro en tienda (El Valle)", priceUsd: 0 },
+      { name: "El Valle / Coche / Santa Mónica / Los Próceres", priceUsd: 2 },
+      { name: "Plaza Venezuela / Sabana Grande / Chacao / Altamira", priceUsd: 3.5 },
+      { name: "Centro / La Candelaria / San Martín / Paraíso", priceUsd: 3.5 },
+      { name: "Los Dos Caminos / La California / El Marqués / Petare", priceUsd: 4.5 },
+      { name: "Catia / Propatria / 23 de Enero / Vista Alegre", priceUsd: 4.5 },
+      { name: "Las Mercedes / Baruta / La Trinidad / El Hatillo", priceUsd: 5 }
+    ];
+
     const lockScreen = document.getElementById("lockScreen");
     const adminApp = document.getElementById("adminApp");
     const passInput = document.getElementById("passInput");
@@ -227,12 +324,10 @@
     let currentSettings = {
       bcvRate: 50,
       marginPercent: 0,
-      zones: [
-        { name: "Retiro en tienda (El Valle)", priceUsd: 0 },
-        { name: "Caracas - Zona Centro / El Valle", priceUsd: 3 },
-        { name: "Caracas - Este / Oeste", priceUsd: 5 }
-      ]
+      zones: DEFAULT_ZONES
     };
+    let allClients = [];
+    let uploadedImageDataUrl = "";
 
     function unlock() {
       if (passInput.value === ADMIN_PASS) {
@@ -252,15 +347,46 @@
       lockScreen.style.display = "flex";
     });
 
+    function compressImageToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 650;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const prodImageFile = document.getElementById("prodImageFile");
+    const prodPreview = document.getElementById("prodPreview");
+    prodImageFile.addEventListener("change", async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      uploadedImageDataUrl = await compressImageToDataUrl(file);
+      prodPreview.src = uploadedImageDataUrl;
+      prodPreview.style.display = "block";
+    });
+
     function renderZonesAdmin() {
       const list = document.getElementById("zonesList");
       list.innerHTML = currentSettings.zones.map((z, idx) => `
-        <div class="list-item">
-          <div>
-            <strong>${z.name}</strong>
-            <span class="muted"> — $${Number(z.priceUsd || 0).toFixed(2)}</span>
-          </div>
-          <button class="btn btn-danger" data-del-zone="${idx}" type="button">Eliminar</button>
+        <div class="zone-row">
+          <div style="font-size:0.9rem;"><strong>${z.name}</strong></div>
+          <input type="number" step="0.01" min="0" data-zone-price="${idx}" value="${Number(z.priceUsd || 0)}" />
+          <button class="btn btn-danger" data-del-zone="${idx}" type="button">X</button>
         </div>
       `).join("");
 
@@ -272,6 +398,19 @@
         });
       });
     }
+
+    document.getElementById("saveZonesPricesBtn").addEventListener("click", async () => {
+      const inputs = document.querySelectorAll("[data-zone-price]");
+      const updated = currentSettings.zones.map((z, idx) => {
+        const inp = [...inputs].find(el => Number(el.dataset.zonePrice) === idx);
+        return {
+          name: z.name,
+          priceUsd: inp ? (Number(inp.value) || 0) : Number(z.priceUsd || 0)
+        };
+      });
+      await setDoc(doc(db, "config", "settings"), { ...currentSettings, zones: updated }, { merge: true });
+      alert("Precios de delivery actualizados.");
+    });
 
     document.getElementById("saveRatesBtn").addEventListener("click", async () => {
       const bcvRate = Number(document.getElementById("bcvRateInput").value) || 50;
@@ -301,6 +440,7 @@
       const quality = document.getElementById("prodQuality").value.trim() || "Calidad Triple AAA";
       const priceUsd = Number(document.getElementById("prodPriceUsd").value) || 0;
       const stock = Number(document.getElementById("prodStock").value) || 0;
+      const imageUrl = uploadedImageDataUrl || document.getElementById("prodImageUrl").value.trim();
 
       if (!name || priceUsd <= 0) {
         alert("Ingresa el nombre y un precio base en USD mayor a 0.");
@@ -308,12 +448,57 @@
       }
 
       await addDoc(collection(db, "products"), {
-        name, category, compatibility, quality, priceUsd, stock, createdAt: serverTimestamp()
+        name, category, compatibility, quality, priceUsd, stock, imageUrl, createdAt: serverTimestamp()
       });
 
       document.getElementById("prodName").value = "";
       document.getElementById("prodPriceUsd").value = "";
+      document.getElementById("prodImageUrl").value = "";
+      prodImageFile.value = "";
+      uploadedImageDataUrl = "";
+      prodPreview.style.display = "none";
     });
+
+    function renderClientsTable() {
+      const q = document.getElementById("clientSearchInput").value.trim().toLowerCase();
+      const filtered = allClients.filter(c =>
+        !q ||
+        (c.fullName || "").toLowerCase().includes(q) ||
+        (c.phone || "").toLowerCase().includes(q) ||
+        (c.bike || "").toLowerCase().includes(q) ||
+        (c.email || "").toLowerCase().includes(q)
+      );
+
+      document.getElementById("clientsCount").textContent = allClients.length;
+      const tbody = document.getElementById("clientsTableBody");
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="muted">No hay clientes registrados que coincidan.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(c => {
+        const cleanPhone = (c.phone || "").replace(/\D/g, "");
+        const waPhone = cleanPhone.startsWith("0") ? "58" + cleanPhone.slice(1) : cleanPhone;
+        return `
+          <tr>
+            <td><strong>${c.fullName || "Sin nombre"}</strong></td>
+            <td>${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" rel="noopener" style="color:var(--accent);">${c.phone}</a>` : (c.phone || "-")}</td>
+            <td>${c.email || "-"}</td>
+            <td>${c.bike || "-"}</td>
+            <td><button class="btn btn-danger" data-del-client="${c.id}" type="button">Borrar</button></td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll("[data-del-client]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await deleteDoc(doc(db, "clients", btn.dataset.delClient));
+        });
+      });
+    }
+
+    document.getElementById("clientSearchInput").addEventListener("input", renderClientsTable);
 
     onSnapshot(doc(db, "config", "settings"), snap => {
       if (snap.exists()) {
@@ -321,12 +506,17 @@
         currentSettings = {
           bcvRate: Number(d.bcvRate) || 50,
           marginPercent: Number(d.marginPercent) || 0,
-          zones: Array.isArray(d.zones) ? d.zones : currentSettings.zones
+          zones: Array.isArray(d.zones) && d.zones.length ? d.zones : DEFAULT_ZONES
         };
       }
       document.getElementById("bcvRateInput").value = currentSettings.bcvRate;
       document.getElementById("marginInput").value = currentSettings.marginPercent;
       renderZonesAdmin();
+    });
+
+    onSnapshot(query(collection(db, "clients"), orderBy("createdAt", "desc")), snap => {
+      allClients = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderClientsTable();
     });
 
     onSnapshot(collection(db, "products"), snap => {
@@ -338,9 +528,12 @@
       }
       list.innerHTML = items.map(p => `
         <div class="list-item">
-          <div>
-            <strong>${p.name}</strong>
-            <div class="muted">${p.category || "General"} • ${p.compatibility || "Universal"} • Base: $${Number(p.priceUsd || 0).toFixed(2)} • Stock: ${p.stock ?? 0}</div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <img class="thumb" src="${p.imageUrl || "./logo.png"}" alt="${p.name}" />
+            <div>
+              <strong>${p.name}</strong>
+              <div class="muted">${p.category || "General"} • ${p.compatibility || "Universal"} • Base: $${Number(p.priceUsd || 0).toFixed(2)} • Stock: ${p.stock ?? 0}</div>
+            </div>
           </div>
           <button class="btn btn-danger" data-del-prod="${p.id}" type="button">Borrar</button>
         </div>
