@@ -32,7 +32,7 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(5, 5, 5, 0.94);
+      background: rgba(5, 5, 5, 0.95);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
     }
@@ -40,7 +40,7 @@
     .nav {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 14px 18px;
+      padding: 10px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -52,6 +52,13 @@
       display: flex;
       align-items: center;
       gap: 12px;
+    }
+
+    .brand-logo {
+      height: 54px;
+      width: auto;
+      object-fit: contain;
+      display: block;
     }
 
     .brand-title {
@@ -151,7 +158,7 @@
       margin: 0 auto 48px;
       padding: 0 18px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
       gap: 16px;
     }
 
@@ -159,10 +166,41 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-img-wrap {
+      width: 100%;
+      height: 185px;
+      background: #0b0b0b;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-img-placeholder {
+      width: 90px;
+      opacity: 0.45;
+      object-fit: contain !important;
+    }
+
+    .card-body {
       padding: 16px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      flex: 1;
       gap: 12px;
     }
 
@@ -266,11 +304,7 @@
   <header>
     <div class="nav">
       <div class="brand">
-        <svg width="36" height="40" viewBox="0 0 36 40" fill="none" aria-label="Escudo MOTOREPUESTOSJESUSDD">
-          <path d="M18 2L4 8V19C4 28.2 9.9 35.8 18 38C26.1 35.8 32 28.2 32 19V8L18 2Z" fill="#141414" stroke="#EA6A12" stroke-width="2.5"/>
-          <path d="M18 8L10 11.5V18.8C10 24.8 13.4 29.8 18 31.5C22.6 29.8 26 24.8 26 18.8V11.5L18 8Z" fill="#EA6A12" fill-opacity="0.18"/>
-          <path d="M13 21L17 14L20 18L23 13" stroke="#EA6A12" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
+        <img src="./logo.png" alt="Logo MOTOREPUESTOSJESUSDD" class="brand-logo" />
         <div>
           <div class="brand-title">MOTOREPUESTOSJESUSDD</div>
           <div class="brand-sub">Calidad Triple AAA • Caracas</div>
@@ -397,14 +431,20 @@
     const WHATSAPP_NUMBER = "584242480971";
     const MAPS_LINK = "https://share.google/O6ysHdf6VRpxvrog2";
 
+    const DEFAULT_ZONES = [
+      { name: "Retiro en tienda (El Valle)", priceUsd: 0 },
+      { name: "El Valle / Coche / Santa Mónica / Los Próceres", priceUsd: 2 },
+      { name: "Plaza Venezuela / Sabana Grande / Chacao / Altamira", priceUsd: 3.5 },
+      { name: "Centro / La Candelaria / San Martín / Paraíso", priceUsd: 3.5 },
+      { name: "Los Dos Caminos / La California / El Marqués / Petare", priceUsd: 4.5 },
+      { name: "Catia / Propatria / 23 de Enero / Vista Alegre", priceUsd: 4.5 },
+      { name: "Las Mercedes / Baruta / La Trinidad / El Hatillo", priceUsd: 5 }
+    ];
+
     let settings = {
       bcvRate: 50,
       marginPercent: 0,
-      zones: [
-        { name: "Retiro en tienda (El Valle)", priceUsd: 0 },
-        { name: "Caracas - Zona Centro / El Valle", priceUsd: 3 },
-        { name: "Caracas - Este / Oeste", priceUsd: 5 }
-      ]
+      zones: DEFAULT_ZONES
     };
 
     let products = [];
@@ -484,23 +524,30 @@
         const usd = finalUsdPrice(p.priceUsd);
         const bs = toBs(usd);
         const stock = Number(p.stock ?? 1);
+        const imgTag = p.imageUrl
+          ? `<img src="${p.imageUrl}" alt="${p.name || "Repuesto"}" loading="lazy" />`
+          : `<img src="./logo.png" alt="Sin foto" class="card-img-placeholder" />`;
+
         return `
           <article class="card">
-            <div>
-              <span class="badge">${p.quality || "Calidad Triple AAA"}</span>
-              <h3>${p.name || "Repuesto"}</h3>
-              <p class="meta">Categoría: ${p.category || "General"}</p>
-              <p class="meta">Compatible: ${p.compatibility || "Universal"}</p>
-              <p class="meta">Disponibles: ${stock}</p>
-            </div>
-            <div>
-              <div class="price-box">
-                <span class="usd">$${usd.toFixed(2)}</span>
-                <span class="bs">${formatBs(bs)}</span>
+            <div class="card-img-wrap">${imgTag}</div>
+            <div class="card-body">
+              <div>
+                <span class="badge">${p.quality || "Calidad Triple AAA"}</span>
+                <h3>${p.name || "Repuesto"}</h3>
+                <p class="meta">Categoría: ${p.category || "General"}</p>
+                <p class="meta">Compatible: ${p.compatibility || "Universal"}</p>
+                <p class="meta">Disponibles: ${stock}</p>
               </div>
-              <button class="btn btn-primary" style="width:100%;margin-top:10px;" data-add="${p.id}" ${stock <= 0 ? "disabled" : ""}>
-                ${stock > 0 ? "Agregar al carrito" : "Agotado"}
-              </button>
+              <div>
+                <div class="price-box">
+                  <span class="usd">$${usd.toFixed(2)}</span>
+                  <span class="bs">${formatBs(bs)}</span>
+                </div>
+                <button class="btn btn-primary" style="width:100%;margin-top:10px;" data-add="${p.id}" ${stock <= 0 ? "disabled" : ""}>
+                  ${stock > 0 ? "Agregar al carrito" : "Agotado"}
+                </button>
+              </div>
             </div>
           </article>
         `;
@@ -574,7 +621,7 @@
         settings = {
           bcvRate: Number(data.bcvRate) || 50,
           marginPercent: Number(data.marginPercent) || 0,
-          zones: Array.isArray(data.zones) && data.zones.length ? data.zones : settings.zones
+          zones: Array.isArray(data.zones) && data.zones.length ? data.zones : DEFAULT_ZONES
         };
       }
       renderZones();
