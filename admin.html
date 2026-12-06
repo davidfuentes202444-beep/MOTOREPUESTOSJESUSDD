@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Privado | MOTOREPUESTOSJESUSDD</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --surface: #111111;
+      --surface-2: #181818;
+      --accent: #EA6A12;
+      --accent-hover: #ff7c24;
+      --text: #f5f5f5;
+      --muted: #a3a3a3;
+      --border: #262626;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding: 20px;
+    }
+
+    .lock-screen {
+      max-width: 380px;
+      margin: 80px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .app.active { display: flex; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 16px 20px;
+      border-radius: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    input, select, button {
+      font: inherit;
+      color: inherit;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .btn {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #050505;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    .list-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .muted { color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <section class="lock-screen" id="lockScreen">
+    <span class="muted" style="color:var(--accent);font-weight:800;">MOTOREPUESTOSJESUSDD</span>
+    <h2>Acceso Administrativo</h2>
+    <p class="muted">Ingresa la clave privada para gestionar inventario, tasa y zonas de entrega.</p>
+    <input id="passInput" type="password" placeholder="Clave de acceso" />
+    <button class="btn btn-primary" id="unlockBtn" type="button">Entrar</button>
+    <p id="lockError" class="muted" style="color:var(--danger);"></p>
+  </section>
+
+  <main class="app" id="adminApp">
+    <div class="topbar">
+      <div>
+        <h1>Panel de Control • MOTOREPUESTOSJESUSDD</h1>
+        <p class="muted">Sincronizado con Cloud Firestore (base-de-motodd)</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn" href="./index.html" target="_blank" rel="noopener">Ver Tienda Pública</a>
+        <button class="btn" id="lockBtn" type="button">Bloquear</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <section class="panel">
+        <h2>Nuevo Repuesto (Calidad Triple AAA)</h2>
+        <input id="prodName" type="text" placeholder="Nombre del repuesto (ej. Kit de Arrastre 428H)" />
+        <input id="prodCategory" type="text" placeholder="Categoría (ej. Transmisión, Frenos, Motor)" />
+        <input id="prodBike" type="text" placeholder="Compatibilidad (ej. Outlook 150 / Horse 150)" />
+        <input id="prodQuality" type="text" value="Calidad Triple AAA" placeholder="Certificación / Calidad" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <input id="prodPriceUsd" type="number" step="0.01" min="0" placeholder="Precio base USD" />
+          <input id="prodStock" type="number" step="1" min="0" value="1" placeholder="Stock" />
+        </div>
+        <button class="btn btn-primary" id="addProductBtn" type="button">Publicar Repuesto</button>
+      </section>
+
+      <section class="panel">
+        <h2>Tasa, Margen y Delivery (Caracas)</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <label class="muted">Tasa base (Bs. por $1)</label>
+            <input id="bcvRateInput" type="number" step="0.01" min="0.01" />
+          </div>
+          <div>
+            <label class="muted">Margen porcentual (%)</label>
+            <input id="marginInput" type="number" step="0.1" min="0" />
+          </div>
+        </div>
+        <button class="btn btn-primary" id="saveRatesBtn" type="button">Guardar Tasa y Margen</button>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;" />
+
+        <h3>Zonas de Delivery</h3>
+        <div style="display:grid;grid-template-columns:2fr 1fr auto;gap:8px;">
+          <input id="zoneNameInput" type="text" placeholder="Nueva zona en Caracas" />
+          <input id="zonePriceInput" type="number" step="0.01" min="0" placeholder="USD" />
+          <button class="btn" id="addZoneBtn" type="button">+</button>
+        </div>
+        <div id="zonesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <h2>Inventario Activo</h2>
+      <div id="productsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Últimos Pedidos Generados</h2>
+      <div id="ordersList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, setDoc, addDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBuKjXm_8Z46osrE6T7eR1r1x1spMD7ZxI",
+      authDomain: "base-de-motodd.firebaseapp.com",
+      projectId: "base-de-motodd",
+      storageBucket: "base-de-motodd.firebasestorage.app",
+      messagingSenderId: "1005185356408",
+      appId: "1:1005185356408:web:afe021c401f941dd65538d",
+      measurementId: "G-D3RXD2WD7C"
+    };
+
+    const ADMIN_PASS = "JESUSDD";
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const lockScreen = document.getElementById("lockScreen");
+    const adminApp = document.getElementById("adminApp");
+    const passInput = document.getElementById("passInput");
+    const lockError = document.getElementById("lockError");
+
+    let currentSettings = {
+      bcvRate: 50,
+      marginPercent: 0,
+      zones: [
+        { name: "Retiro en tienda (El Valle)", priceUsd: 0 },
+        { name: "Caracas - Zona Centro / El Valle", priceUsd: 3 },
+        { name: "Caracas - Este / Oeste", priceUsd: 5 }
+      ]
+    };
+
+    function unlock() {
+      if (passInput.value === ADMIN_PASS) {
+        lockScreen.style.display = "none";
+        adminApp.classList.add("active");
+        lockError.textContent = "";
+      } else {
+        lockError.textContent = "Clave incorrecta.";
+      }
+    }
+
+    document.getElementById("unlockBtn").addEventListener("click", unlock);
+    passInput.addEventListener("keydown", e => { if (e.key === "Enter") unlock(); });
+    document.getElementById("lockBtn").addEventListener("click", () => {
+      passInput.value = "";
+      adminApp.classList.remove("active");
+      lockScreen.style.display = "flex";
+    });
+
+    function renderZonesAdmin() {
+      const list = document.getElementById("zonesList");
+      list.innerHTML = currentSettings.zones.map((z, idx) => `
+        <div class="list-item">
+          <div>
+            <strong>${z.name}</strong>
+            <span class="muted"> — $${Number(z.priceUsd || 0).toFixed(2)}</span>
+          </div>
+          <button class="btn btn-danger" data-del-zone="${idx}" type="button">Eliminar</button>
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-del-zone]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const i = Number(btn.dataset.delZone);
+          const updated = currentSettings.zones.filter((_, idx) => idx !== i);
+          await setDoc(doc(db, "config", "settings"), { ...currentSettings, zones: updated }, { merge: true });
+        });
+      });
+    }
+
+    document.getElementById("saveRatesBtn").addEventListener("click", async () => {
+      const bcvRate = Number(document.getElementById("bcvRateInput").value) || 50;
+      const marginPercent = Number(document.getElementById("marginInput").value) || 0;
+      await setDoc(doc(db, "config", "settings"), {
+        ...currentSettings,
+        bcvRate,
+        marginPercent
+      }, { merge: true });
+      alert("Tasa y margen guardados.");
+    });
+
+    document.getElementById("addZoneBtn").addEventListener("click", async () => {
+      const name = document.getElementById("zoneNameInput").value.trim();
+      const priceUsd = Number(document.getElementById("zonePriceInput").value) || 0;
+      if (!name) return;
+      const updated = [...currentSettings.zones, { name, priceUsd }];
+      await setDoc(doc(db, "config", "settings"), { ...currentSettings, zones: updated }, { merge: true });
+      document.getElementById("zoneNameInput").value = "";
+      document.getElementById("zonePriceInput").value = "";
+    });
+
+    document.getElementById("addProductBtn").addEventListener("click", async () => {
+      const name = document.getElementById("prodName").value.trim();
+      const category = document.getElementById("prodCategory").value.trim() || "General";
+      const compatibility = document.getElementById("prodBike").value.trim() || "Universal";
+      const quality = document.getElementById("prodQuality").value.trim() || "Calidad Triple AAA";
+      const priceUsd = Number(document.getElementById("prodPriceUsd").value) || 0;
+      const stock = Number(document.getElementById("prodStock").value) || 0;
+
+      if (!name || priceUsd <= 0) {
+        alert("Ingresa el nombre y un precio base en USD mayor a 0.");
+        return;
+      }
+
+      await addDoc(collection(db, "products"), {
+        name, category, compatibility, quality, priceUsd, stock, createdAt: serverTimestamp()
+      });
+
+      document.getElementById("prodName").value = "";
+      document.getElementById("prodPriceUsd").value = "";
+    });
+
+    onSnapshot(doc(db, "config", "settings"), snap => {
+      if (snap.exists()) {
+        const d = snap.data();
+        currentSettings = {
+          bcvRate: Number(d.bcvRate) || 50,
+          marginPercent: Number(d.marginPercent) || 0,
+          zones: Array.isArray(d.zones) ? d.zones : currentSettings.zones
+        };
+      }
+      document.getElementById("bcvRateInput").value = currentSettings.bcvRate;
+      document.getElementById("marginInput").value = currentSettings.marginPercent;
+      renderZonesAdmin();
+    });
+
+    onSnapshot(collection(db, "products"), snap => {
+      const list = document.getElementById("productsList");
+      const items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (!items.length) {
+        list.innerHTML = `<p class="muted">Aún no hay repuestos registrados.</p>`;
+        return;
+      }
+      list.innerHTML = items.map(p => `
+        <div class="list-item">
+          <div>
+            <strong>${p.name}</strong>
+            <div class="muted">${p.category || "General"} • ${p.compatibility || "Universal"} • Base: $${Number(p.priceUsd || 0).toFixed(2)} • Stock: ${p.stock ?? 0}</div>
+          </div>
+          <button class="btn btn-danger" data-del-prod="${p.id}" type="button">Borrar</button>
+        </div>
+      `).join("");
+
+      list.querySelectorAll("[data-del-prod]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await deleteDoc(doc(db, "products", btn.dataset.delProd));
+        });
+      });
+    });
+
+    onSnapshot(query(collection(db, "orders"), orderBy("createdAt", "desc")), snap => {
+      const list = document.getElementById("ordersList");
+      const orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (!orders.length) {
+        list.innerHTML = `<p class="muted">Sin pedidos registrados aún.</p>`;
+        return;
+      }
+      list.innerHTML = orders.slice(0, 15).map(o => `
+        <div class="list-item">
+          <div>
+            <strong>${o.customerName || "Cliente"}</strong> — $${Number(o.totalUsd || 0).toFixed(2)}
+            <div class="muted">Zona: ${o.zone || "N/A"} • Artículos: ${(o.items || []).length}</div>
+          </div>
+        </div>
+      `).join("");
+    });
+  </script>
+</body>
+</html>
