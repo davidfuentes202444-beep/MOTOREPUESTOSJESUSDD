@@ -393,6 +393,7 @@
       </div>
       <p class="meta">Guarda tus datos para agilizar tus pedidos y futuras verificaciones.</p>
       <input id="regName" class="input" type="text" placeholder="Nombre y apellido" />
+      <input id="regCedula" class="input" type="text" placeholder="Cédula de identidad (ej. V-12345678)" />
       <input id="regPhone" class="input" type="tel" placeholder="Teléfono WhatsApp (ej. 0424-0000000)" />
       <input id="regEmail" class="input" type="email" placeholder="Correo electrónico" />
       <input id="regBike" class="input" type="text" placeholder="Moto principal (ej. KLR 650, Outlook 150)" />
@@ -688,19 +689,20 @@
 
     document.getElementById("saveClientBtn").addEventListener("click", async () => {
       const fullName = document.getElementById("regName").value.trim();
+      const cedula = document.getElementById("regCedula").value.trim();
       const phone = document.getElementById("regPhone").value.trim();
       const email = document.getElementById("regEmail").value.trim();
       const bike = document.getElementById("regBike").value.trim();
       const statusEl = document.getElementById("regStatus");
 
-      if (!fullName || !phone) {
-        statusEl.textContent = "Completa al menos nombre y teléfono.";
+      if (!fullName || !cedula || !phone) {
+        statusEl.textContent = "Completa nombre, cédula y teléfono.";
         return;
       }
 
       try {
         await addDoc(collection(db, "clients"), {
-          fullName, phone, email, bike, createdAt: serverTimestamp()
+          fullName, cedula, phone, email, bike, createdAt: serverTimestamp()
         });
         statusEl.style.color = "var(--ok)";
         statusEl.textContent = "Registro guardado correctamente.";
