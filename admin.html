@@ -255,12 +255,13 @@
     <section class="panel">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <h2>Base de Datos de Clientes Registrados (<span id="clientsCount">0</span>)</h2>
-        <input id="clientSearchInput" type="search" placeholder="Buscar cliente por nombre, teléfono o moto..." style="max-width:320px;" />
+        <input id="clientSearchInput" type="search" placeholder="Buscar por cédula, nombre, teléfono o moto..." style="max-width:340px;" />
       </div>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
+              <th>Cédula</th>
               <th>Nombre</th>
               <th>Teléfono WhatsApp</th>
               <th>Correo</th>
@@ -269,7 +270,7 @@
             </tr>
           </thead>
           <tbody id="clientsTableBody">
-            <tr><td colspan="5" class="muted">Cargando clientes...</td></tr>
+            <tr><td colspan="6" class="muted">Cargando clientes...</td></tr>
           </tbody>
         </table>
       </div>
@@ -459,30 +460,44 @@
       prodPreview.style.display = "none";
     });
 
+    function normalizeDigits(val) {
+      return (val || "").replace(/\D/g, "");
+    }
+
     function renderClientsTable() {
-      const q = document.getElementById("clientSearchInput").value.trim().toLowerCase();
-      const filtered = allClients.filter(c =>
-        !q ||
-        (c.fullName || "").toLowerCase().includes(q) ||
-        (c.phone || "").toLowerCase().includes(q) ||
-        (c.bike || "").toLowerCase().includes(q) ||
-        (c.email || "").toLowerCase().includes(q)
-      );
+      const rawQuery = document.getElementById("clientSearchInput").value.trim().toLowerCase();
+      const digitQuery = normalizeDigits(rawQuery);
+
+      const filtered = allClients.filter(c => {
+        if (!rawQuery) return true;
+        const cedulaStr = (c.cedula || "").toLowerCase();
+        const cedulaDigits = normalizeDigits(c.cedula);
+        const matchDigits = digitQuery.length > 0 && cedulaDigits.includes(digitQuery);
+        return (
+          matchDigits ||
+          cedulaStr.includes(rawQuery) ||
+          (c.fullName || "").toLowerCase().includes(rawQuery) ||
+          (c.phone || "").toLowerCase().includes(rawQuery) ||
+          (c.bike || "").toLowerCase().includes(rawQuery) ||
+          (c.email || "").toLowerCase().includes(rawQuery)
+        );
+      });
 
       document.getElementById("clientsCount").textContent = allClients.length;
       const tbody = document.getElementById("clientsTableBody");
 
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="muted">No hay clientes registrados que coincidan.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="muted">No hay clientes registrados que coincidan.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = filtered.map(c => {
-        const cleanPhone = (c.phone || "").replace(/\D/g, "");
+        const cleanPhone = normalizeDigits(c.phone);
         const waPhone = cleanPhone.startsWith("0") ? "58" + cleanPhone.slice(1) : cleanPhone;
         return `
           <tr>
-            <td><strong>${c.fullName || "Sin nombre"}</strong></td>
+            <td><strong>${c.cedula || "-"}</strong></td>
+            <td>${c.fullName || "Sin nombre"}</td>
             <td>${waPhone ? `<a href="https://wa.me/${waPhone}" target="_blank" rel="noopener" style="color:var(--accent);">${c.phone}</a>` : (c.phone || "-")}</td>
             <td>${c.email || "-"}</td>
             <td>${c.bike || "-"}</td>
