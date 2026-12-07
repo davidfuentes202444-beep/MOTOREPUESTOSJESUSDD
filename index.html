@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MOTOREPUESTOSJESUSDD | Repuestos Calidad Triple AAA</title>
+  <title>MOTOREPUESTOSJESUSDD | Repuestos Calidad Que Da Vida</title>
   <style>
     :root {
       --bg: #050505;
@@ -364,7 +364,7 @@
         <img src="./logo.png" alt="Logo MOTOREPUESTOSJESUSDD" class="brand-logo" />
         <div>
           <div class="brand-title">MOTOREPUESTOSJESUSDD</div>
-          <div class="brand-sub">Calidad Triple AAA • Caracas</div>
+          <div class="brand-sub">De Alta calidad • Caracas</div>
         </div>
       </div>
 
@@ -381,27 +381,27 @@
 
   <section class="hero">
     <div>
-      <h1>Repuestos de Moto con Certificación Calidad Triple AAA</h1>
-      <p>Stock sincronizado en tiempo real en Caracas. Filtra por categoría o modelo de moto y arma tu pedido directo por WhatsApp.</p>
+      <h1>Repuestos de Moto con Certificación De Calidad</h1>
+      <p>Arma tu Pedido y Cambiale la Vida a tu Moto</p>
     </div>
     <div class="rate-pill">
-      <span>Tasa Referencial Activa</span>
-      <strong id="rateDisplay">Cargando...</strong>
+      <span>Tasa Referencial</span>
+      <strong id="rateDisplay">Cargando</strong>
     </div>
   </section>
 
   <section class="filters">
     <input id="searchInput" class="input" type="search" placeholder="Buscar repuesto (ej. kit de arrastre, pastillas, bujía)..." />
     <select id="categoryFilter" class="select">
-      <option value="">Todas las categorías</option>
+      <option value="">Categoria de Repuesto</option>
     </select>
     <select id="bikeFilter" class="select">
-      <option value="">Todas las motos compatibles</option>
+      <option value="">Modelo De Moto</option>
     </select>
   </section>
 
   <main class="grid" id="productsGrid">
-    <p class="meta">Conectando con el catálogo en tiempo real...</p>
+    <p class="meta">Cargando</p>
   </main>
 
   <!-- CARRITO -->
@@ -514,7 +514,7 @@
 
       <!-- FORMULARIO INICIAR SESIÓN -->
       <div id="loginFormBox" style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
-        <p class="meta">Entra con tu correo y contraseña registrados.</p>
+        <p class="meta">Coloca Tus Datos De Tu cuenta Aqui</p>
         <input id="loginEmail" class="input" type="email" placeholder="Correo electrónico *" />
         <input id="loginPassword" class="input" type="password" placeholder="Contraseña *" />
         <button class="btn btn-primary" id="doLoginBtn" type="button">Entrar a mi Cuenta</button>
@@ -538,7 +538,7 @@
   </div>
 
   <footer>
-    <p><strong>MOTOREPUESTOSJESUSDD</strong> • Calidad Triple AAA • Caracas, Venezuela</p>
+    <p><strong>MOTOREPUESTOSJESUSDD</strong> • Calidad Para Tu Moto</p>
     <p style="margin-top:6px;">
       WhatsApp Oficial: <a href="https://wa.me/584242480971" target="_blank" rel="noopener">+58 424-2480971</a> •
       Ubicación: <a href="https://share.google/O6ysHdf6VRpxvrog2" target="_blank" rel="noopener">Ver en Google Maps</a>
@@ -581,17 +581,120 @@
     ];
 
     const DEFAULT_BIKES = [
-      "Kawasaki KLR 650",
-      "Suzuki V-Strom",
-      "Yamaha XT600",
-      "Moto Morini",
-      "Empire Keeway TX 200",
-      "Empire Keeway Horse 150",
-      "Empire Keeway Outlook 150",
-      "Bera SBR / Socialista / Jaguar",
-      "Yamaha RX100 / DT",
-      "Honda CB / XR / Tornado",
-      "Universal / Varias Motos"
+  "Empire Keeway Xpress 150",
+  "Empire Keeway Xpress 200S",
+  "Empire Keeway Horse 150",
+  "Empire Keeway Owen 200S",
+  "Empire Keeway Arsen II 200",
+  "Empire Keeway RK 200",
+  "Empire Keeway RK 250",
+  "Empire Keeway Matrix 150",
+  "Empire Keeway Outlook 150 / 175",
+  "Empire Keeway Outlook 300XL",
+  "Empire Keeway TX 150 / TX 200",
+  "Empire Keeway TX 250GS",
+  "Empire Keeway Superlight 200S",
+  "Keeway V302C (300cc)",
+  "Bera Merú 110",
+  "Bera BRF 150",
+  "Bera SBR 150",
+  "Bera León 150",
+  "Bera BR 200 / GBR 200",
+  "Bera Runner 150",
+  "Bera Cobra 150",
+  "Bera Milán 150",
+  "Bera BWS 150",
+  "Bera BWS 180 Adventure",
+  "Bera Kavak 150 / 200",
+  "Bera Super DT 200",
+  "Bera BRZ 250 / GR 250",
+  "Toro TR 150 Jaguar",
+  "Toro TRX 150",
+  "Toro Rex 150",
+  "Toro Moka TR 150",
+  "Toro Tank 3 TR 150",
+  "Toro Capuccino TR 180",
+  "Toro Rex TR 250",
+  "MD Haojin Tucán 110",
+  "MD Haojin Águila 150",
+  "MD Haojin Cardenal 150",
+  "MD Haojin Cóndor 150",
+  "MD Haojin HM 150 / GTL 150",
+  "MD Haojin Lechuza 150 / 200",
+  "MD Haojin Cuervo 200",
+  "Kadi Civic / Lovis / Expo 150",
+  "Kadi Cristal / Diamante 150",
+  "Kadi Pionero / Power 200",
+  "Kadi Terzo / Furioso 250",
+  "Escuda Hero / New Jog 150",
+  "Escuda Alexa 180",
+  "Escuda EM 200",
+  "Haojue HJ 150 / DK 150",
+  "Haojue DL 160",
+  "TVS Sport 100",
+  "TVS Raider 125 / Ntorq 125",
+  "TVS Star HLX 150",
+  "TVS Apache RTR 160 4V",
+  "TVS Apache RTR 200 4V",
+  "QJ Motor SRK 180 Thunder",
+  "QJ Motor SRT 300DX",
+  "QJ Motor Fort 4.0 (350cc)",
+  "QJ Motor SRK 400",
+  "QJ Motor SRT 550",
+  "QJ Motor SRT 600X",
+  "QJ Motor SRT 700S / 700SX",
+  "CFMOTO CFLITE 230 / 250 Dual",
+  "CFMOTO 450MT",
+  "CFMOTO 800MT / MTX 800",
+  "CFMOTO Highland 1000",
+  "CFMOTO 1250 TR-G",
+  "Benelli TNT 150",
+  "Benelli TNT 250",
+  "Benelli TRK 502X",
+  "Benelli TRK 702X",
+  "Voge 300 DS",
+  "Voge DS 625X",
+  "Moto Morini X-Cape 650 / 700",
+  "Moto Morini Seiemmezzo 650",
+  "Zontes U 200 / G1 200",
+  "Zontes T 310 / T 350",
+  "Cyclone RC 250 / RC 401",
+  "Suzuki GN 125 / Burgman 125",
+  "Suzuki V-Strom DS250",
+  "Suzuki DR 650",
+  "Suzuki V-Strom DL650",
+  "Suzuki V-Strom 800",
+  "Suzuki V-Strom DL1050",
+  "Suzuki GSX-S 1000GT / GSX-R 1000",
+  "Yamaha Crypton T115",
+  "Yamaha XTZ 125",
+  "Yamaha NMAX 155 / Aerox 155",
+  "Yamaha DT 175 / RX 100",
+  "Yamaha XTZ 250 Lander",
+  "Yamaha XMAX 300",
+  "Yamaha MT-03 (321cc)",
+  "Yamaha Ténéré 700 / MT-07",
+  "Yamaha MT-09 / MT-10",
+  "Yamaha XT 600",
+  "Kawasaki KLE 500",
+  "Kawasaki KLR 650",
+  "Kawasaki Versys 650",
+  "Kawasaki Z900 / Z900RS",
+  "Kawasaki Ninja ZX-10R",
+  "KTM RC 200",
+  "KTM 250 Duke",
+  "KTM 390 Duke / Adventure / Enduro",
+  "KTM 690 Enduro R",
+  "KTM 790 / 890 Adventure",
+  "KTM 990 Duke / RC R",
+  "Honda XR 150L",
+  "Honda XR 190L",
+  "Honda XR 300L Tornado",
+  "Honda CB / Twister",
+  "Honda Africa Twin 1100",
+  "BMW G 310 GS",
+  "BMW F 900 GS",
+  "BMW R 1300 GS",
     ];
 
     const DEFAULT_ZONES = [
