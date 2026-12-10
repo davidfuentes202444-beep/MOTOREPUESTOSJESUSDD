@@ -514,7 +514,7 @@
 
       <!-- FORMULARIO INICIAR SESIÓN -->
       <div id="loginFormBox" style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
-        <p class="meta">Coloca Tus Datos De Tu cuenta Aqui</p>
+        <p class="meta">Debes iniciar sesión o crear tu cuenta para entrar al carrito y pedir.</p>
         <input id="loginEmail" class="input" type="email" placeholder="Correo electrónico *" />
         <input id="loginPassword" class="input" type="password" placeholder="Contraseña *" />
         <button class="btn btn-primary" id="doLoginBtn" type="button">Entrar a mi Cuenta</button>
@@ -728,6 +728,7 @@
     let gpsLocation = null;
     let proofDataUrl = "";
     let currentClient = null;
+    let pendingActionAfterAuth = null;
 
     try {
       const savedSession = localStorage.getItem("motodd_client_session");
@@ -742,6 +743,25 @@
     const zoneSelect = document.getElementById("zoneSelect");
     const paymentMethodSelect = document.getElementById("paymentMethodSelect");
     const pagoMovilSection = document.getElementById("pagoMovilSection");
+    const cartDrawer = document.getElementById("cartDrawer");
+    const authModal = document.getElementById("authModal");
+    const authModalTitle = document.getElementById("authModalTitle");
+    const tabLoginBtn = document.getElementById("tabLoginBtn");
+    const tabRegisterBtn = document.getElementById("tabRegisterBtn");
+    const loginFormBox = document.getElementById("loginFormBox");
+    const registerFormBox = document.getElementById("registerFormBox");
+
+    function isLoggedIn() {
+      return Boolean(currentClient && currentClient.fullName);
+    }
+
+    function openAuthRequiredModal(messageText = "Debes iniciar sesión o crear tu cuenta para entrar al carrito y pedir.") {
+      switchAuthTab("login");
+      const st = document.getElementById("loginStatus");
+      st.style.color = "var(--accent)";
+      st.textContent = messageText;
+      authModal.classList.add("open");
+    }
 
     function syncClientUI() {
       const authBtn = document.getElementById("openAuthBtn");
@@ -750,7 +770,7 @@
       const nameInput = document.getElementById("customerName");
       const addrInput = document.getElementById("customerAddressText");
 
-      if (currentClient && currentClient.fullName) {
+      if (isLoggedIn()) {
         authBtn.style.display = "none";
         logoutBtn.style.display = "inline-block";
         badge.style.display = "inline-block";
@@ -762,11 +782,13 @@
         logoutBtn.style.display = "none";
         badge.style.display = "none";
         badge.textContent = "";
+        cartDrawer.classList.remove("open");
       }
     }
 
     document.getElementById("logoutClientBtn").addEventListener("click", () => {
       currentClient = null;
+      pendingActionAfterAuth = null;
       localStorage.removeItem("motodd_client_session");
       syncClientUI();
     });
@@ -1077,20 +1099,31 @@
     zoneSelect.addEventListener("change", renderCartTotals);
     paymentMethodSelect.addEventListener("change", renderCartTotals);
 
-    const cartDrawer = document.getElementById("cartDrawer");
-    document.getElementById("openCartBtn").addEventListener("click", () => {
+    function openCartDrawer() {
+      if (!isLoggedIn()) {
+        pendingActionAfterAuth = "openCart";
+        openAuthRequiredModal("Debes iniciar sesión o crear tu cuenta para entrar al carrito y hacer pedidos.");
+        return;
+      }
       renderCartTotals();
       cartDrawer.classList.add("open");
-    });
+    }
+
+    document.getElementById("openCartBtn").addEventListener("click", openCartDrawer);
     document.getElementById("closeCartBtn").addEventListener("click", () => cartDrawer.classList.remove("open"));
 
     document.getElementById("checkoutWhatsAppBtn").addEventListener("click", async () => {
+      if (!isLoggedIn()) {
+        pendingActionAfterAuth = "openCart";
+        openAuthRequiredModal("Inicia sesión o regístrate antes de confirmar tu pedido.");
+        return;
+      }
       if (!cart.length) {
         alert("Agrega al menos un repuesto al carrito.");
         return;
       }
-      const name = document.getElementById("customerName").value.trim() || "Cliente";
-      const addressText = document.getElementById("customerAddressText").value.trim() || "No especificada";
+      const name = document.getElementById("customerName").value.trim() || currentClient.fullName || "Cliente";
+      const addressText = document.getElementById("customerAddressText").value.trim() || currentClient.address || "No especificada";
       const zone = settings.zones[Number(zoneSelect.value) || 0] || { name: "Por coordinar", priceUsd: 0 };
       const paymentMethod = paymentMethodSelect.value;
       const paymentRef = document.getElementById("paymentRefInput").value.trim();
@@ -1142,13 +1175,6 @@
       window.open(url, "_blank", "noopener");
     });
 
-    const authModal = document.getElementById("authModal");
-    const authModalTitle = document.getElementById("authModalTitle");
-    const tabLoginBtn = document.getElementById("tabLoginBtn");
-    const tabRegisterBtn = document.getElementById("tabRegisterBtn");
-    const loginFormBox = document.getElementById("loginFormBox");
-    const registerFormBox = document.getElementById("registerFormBox");
-
     function switchAuthTab(mode) {
       const isLogin = mode === "login";
       tabLoginBtn.classList.toggle("active", isLogin);
@@ -1167,7 +1193,22 @@
       switchAuthTab("login");
       authModal.classList.add("open");
     });
-    document.getElementById("closeAuthBtn").addEventListener("click", () => authModal.classList.remove("open"));
+    document.getElementById("closeAuthBtn").addEventListener("click", () => {
+      pendingActionAfterAuth = null;
+      authModal.classList.remove("open");
+    });
+
+    function completeAuthSession(clientObj) {
+      currentClient = clientObj;
+      localStorage.setItem("motodd_client_session", JSON.stringify(currentClient));
+      syncClientUI();
+      const shouldOpenCart = pendingActionAfterAuth === "openCart";
+      pendingActionAfterAuth = null;
+      setTimeout(() => {
+        authModal.classList.remove("open");
+        if (shouldOpenCart) openCartDrawer();
+      }, 500);
+    }
 
     document.getElementById("doLoginBtn").addEventListener("click", async () => {
       const email = document.getElementById("loginEmail").value.trim().toLowerCase();
@@ -1199,21 +1240,16 @@
           return;
         }
 
-        currentClient = {
+        statusEl.style.color = "var(--ok)";
+        statusEl.textContent = "¡Sesión iniciada!";
+        completeAuthSession({
           fullName: matched.fullName || "",
           cedula: matched.cedula || "",
           phone: matched.phone || "",
           email: matched.email || "",
           bike: matched.bike || "",
           address: matched.address || ""
-        };
-        localStorage.setItem("motodd_client_session", JSON.stringify(currentClient));
-        syncClientUI();
-        statusEl.style.color = "var(--ok)";
-        statusEl.textContent = "¡Sesión iniciada!";
-        setTimeout(() => {
-          authModal.classList.remove("open");
-        }, 600);
+        });
       } catch (e) {
         statusEl.style.color = "var(--danger)";
         statusEl.textContent = "Error al iniciar sesión: " + e.message;
@@ -1240,14 +1276,9 @@
         await addDoc(collection(db, "clients"), {
           fullName, cedula, phone, email, bike, address, password, createdAt: serverTimestamp()
         });
-        currentClient = { fullName, cedula, phone, email, bike, address };
-        localStorage.setItem("motodd_client_session", JSON.stringify(currentClient));
-        syncClientUI();
         statusEl.style.color = "var(--ok)";
         statusEl.textContent = "Registro completado.";
-        setTimeout(() => {
-          authModal.classList.remove("open");
-        }, 700);
+        completeAuthSession({ fullName, cedula, phone, email, bike, address });
       } catch (e) {
         statusEl.style.color = "var(--danger)";
         statusEl.textContent = "Error al guardar registro: " + e.message;
